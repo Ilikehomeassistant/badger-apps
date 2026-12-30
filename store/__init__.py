@@ -4,12 +4,54 @@ import library
 import net
 import ui
 
-screen.font = font.nope
+NAME_FONT = font.nope
+SMALL_FONT = font.winds
+screen.font = NAME_FONT
 badge.mode(FAST_UPDATE | NON_BLOCKING)
 
-GET_APPS = "Get apps..."
+ROW_H = 36
+ROWS = 4
+TOP = 17
 
-online = None  # the store's app list, once it has been fetched
+# The store's app list is kept, so Store opens straight away and works offline
+saved = {"apps": []}
+State.load("store", saved)
+online = saved["apps"]
+icons = {}
+
+
+def entry_for(name):
+    for entry in online:
+        if entry["id"] == name:
+            return entry
+    return None
+
+
+def details(name):
+    # Everything worth knowing about one app, wherever it is
+    entry = entry_for(name)
+    here = library.installed().get(name)
+    usb = library.on_usb(name)
+    info = here or usb or entry
+    if info is None:
+        return None
+    return {
+        "id": name,
+        "name": info["name"],
+        "version": info["version"],
+        "description": info["description"],
+        "entry": entry,
+        "here": here is not None,
+        "usb": here is None and usb is not None,
+        "update": bool((here or usb) and entry and entry["version"] != info["version"]),
+    }
+
+
+def all_apps():
+    # Updates first, then what can be opened, then what can be installed
+    names = set(library.installed()) | set(e["id"] for e in online)
+    apps = [details(n) for n in names]
+    return sorted(apps, key=lambda a: (not a["update"], not (a["here"] or a["usb"]), a["name"].lower()))
 
 
 def wrap(s, room):
@@ -25,137 +67,225 @@ def wrap(s, room):
     return lines + [line]
 
 
-def open_app(name):
+def draw_icon(app, x, y, size):
+    path = library.icon_path(app["id"], app["entry"])
+    if path not in icons:
+        try:
+            icons[path] = image.load(path) if path else None
+        except Exception as e:  # noqa: BLE001
+            print("Bad icon", path, repr(e))
+            icons[path] = None
+    screen.pen = color.white
+    ui.box(x, y, size, size)
+    if icons[path]:
+        screen.blit(icons[path], rect(x, y, size, size))
+    else:
+        # No icon: a box with the app's first letter
+        screen.pen = color.black
+        screen.shape(shape.rectangle(x + 2, y + 2, size - 4, size - 4).stroke(1))
+        letter = ui.printable(app["name"][:1])
+        ui.text(letter, x + (size - ui.width(letter)) // 2, y + size // 2 - 7)
+
+
+def tag(label, right, y, on):
+    # A little outlined button. Filled in when there's an update.
+    w = ui.width(label) + 12
+    x = right - w
+    fill = label == "Update"
+    screen.pen = color.white if on else color.black
+    ui.box(x, y, w, 18)
+    if fill == on:
+        screen.pen = color.black if on else color.white
+        ui.box(x + 1, y + 1, w - 2, 16)
+        screen.pen = color.white if on else color.black
+    else:
+        screen.pen = color.black if on else color.white
+    ui.text(label, x + 6, y + 2)
+    return w
+
+
+def draw_row(app, y, on):
+    if on:
+        screen.pen = color.black
+        ui.box(0, y, screen.width, ROW_H - 1)
+    screen.pen = color.white
+    ui.box(5, y + 3, 30, 29)
+    draw_icon(app, 8, y + 5, 24)  # its real size, so it stays sharp
+
+    label = "Update" if app["update"] else "Open" if app["here"] or app["usb"] else "Get"
+    room = screen.width - 50 - tag(label, screen.width - 6, y + 9, on)
+    screen.pen = color.white if on else color.black
+    ui.text(ui.fit(ui.printable(app["name"]), room), 42, y + 3)
+    screen.font = SMALL_FONT
+    ui.text(ui.fit(ui.printable(app["description"]), room), 42, y + 19)
+    screen.font = NAME_FONT
+
+
+def home(selected):
+    # The list of apps. Returns (app or None for "check for new apps", position)
+    apps = all_apps()
+    n = len(apps) + 1
+    selected = min(selected, n - 1)
+    updates = sum(1 for a in apps if a["update"])
+    while True:
+        if not ui.waiting():
+            ui.header("Store")
+            first = max(0, min(selected - 1, n - ROWS))
+            for i in range(first, min(first + ROWS, n)):
+                y = TOP + (i - first) * ROW_H
+                if i < len(apps):
+                    draw_row(apps[i], y, i == selected)
+                else:
+                    screen.pen = color.black
+                    if i == selected:
+                        ui.box(0, y, screen.width, ROW_H - 1)
+                        screen.pen = color.white
+                    s = "Check for new apps"
+                    ui.text(s, (screen.width - ui.width(s)) // 2, y + 10)
+            left = "{} KB free".format(library.free() // 1024)
+            if updates:
+                left = "{} update{}".format(updates, "" if updates == 1 else "s")
+            ui.footer(left, "{}/{}".format(selected + 1, n))
+            ui.show()
+        b = ui.button()
+        if b == BUTTON_UP or b == BUTTON_A:
+            selected = (selected - 1) % n
+        elif b == BUTTON_DOWN or b == BUTTON_C:
+            selected = (selected + 1) % n
+        else:
+            return (apps[selected] if selected < len(apps) else None), selected
+
+
+def labels(a, b, c):
+    # Name the three buttons, each above the real one
+    y = screen.height - 18
+    screen.pen = color.black
+    ui.box(0, y, screen.width, 18)
+    screen.pen = color.white
+    for label, x in ((a, 44), (b, 132), (c, 220)):
+        ui.text(label, x - ui.width(label) // 2, y + 3)
+
+
+def draw_page(app):
+    ui.header(app["name"])
+    draw_icon(app, 8, 22, 48)
+    screen.pen = color.black
+    ui.text(ui.fit(ui.printable(app["name"]), 190), 66, 22)
+
+    screen.font = SMALL_FONT
+    if app["usb"]:
+        where = "on the USB disk"
+    elif app["here"]:
+        where = "installed"
+    else:
+        where = "{} KB".format((sum(f["size"] for f in app["entry"]["files"]) + 1023) // 1024)
+    ui.text("Version {}, {}".format(app["version"], where) if app["version"] else where, 66, 40)
+    if app["update"]:
+        ui.text("Version {} is ready".format(app["entry"]["version"]), 66, 54)
+    elif app["here"]:
+        ui.text("DOWN: remove", 66, 54)
+    screen.font = NAME_FONT
+
+    y = 80
+    for line in wrap(app["description"], screen.width - 16)[:5]:
+        ui.text(line, 8, y)
+        y += 15
+    if app["here"] or app["usb"]:
+        labels("Back", "Open", "Update" if app["update"] else "")
+    else:
+        labels("Back", "Install", "")
+    ui.show()
+
+
+def app_page(name):
+    while True:
+        app = details(name)
+        if app is None:
+            return
+        draw_page(app)
+        ui.flush()
+        b = ui.button()
+        ready = app["here"] or app["usb"]
+        if b == BUTTON_A:
+            return
+        if b == BUTTON_B and ready:
+            open_app(app)
+        elif (b == BUTTON_B and not ready) or (b == BUTTON_C and app["update"]):
+            install(name)
+        elif b == BUTTON_DOWN and app["here"] and \
+                ui.choose("Remove " + app["name"] + "?", [("No, keep it", ""), ("Yes, remove it", "")]) == 1:
+            library.remove(name)
+            icons.clear()
+            if details(name) is None:
+                return
+
+
+def open_app(app):
     # Same as the menu does it: note what to run, then restart into it
-    ui.message("Store", ["Opening..."])
-    State.modify("menu", {"running": library.ROOT + "/" + name})
+    ui.message(app["name"], ["", "Opening..."])
+    State.modify("menu", {"running": (library.USB if app["usb"] else library.ROOT) + "/" + app["id"]})
     ui.stop()
     reset()
 
 
-def confirm(title, yes):
-    return ui.choose(title, [("No", ""), (yes, "")]) == 1
+def draw_progress(app, note, done, total):
+    ui.header(app["name"])
+    draw_icon(app, (screen.width - 48) // 2, 34, 48)
+    screen.pen = color.black
+    ui.text(note, (screen.width - ui.width(note)) // 2, 94)
+    screen.shape(shape.rectangle(32, 118, 200, 16).stroke(2))
+    ui.box(35, 121, 194 * done // total, 10)
+    ui.show()
 
 
-def install(app):
-    title = app["name"]
-    if not library.room_for(app):
-        ui.notice(title, ["Not enough space.", "Remove an app first."])
-        return False
+def update_list():
+    # Needs WiFi to be connected already
+    global online
+    online = [e for e in net.index() if library.valid_id(e["id"]) and not e.get("usb_only")]
+    State.save("store", {"apps": online})
 
-    def progress(done, total):
-        ui.message(title, ["Installing...", "", "{} of {} files".format(done, total)])
 
+def install(name):
+    app = details(name)
     try:
-        progress(0, len(app["files"]))
+        draw_progress(app, "Connecting...", 0, 1)
         net.connect()
-        library.install(app, net.download, progress)
+        update_list()  # the saved list may be out of date
+        entry = entry_for(name)
+        if entry is None:
+            raise net.StoreError("It's not in the store now")
+        if not library.room_for(entry):
+            raise net.StoreError("Not enough space")
+        steps = len(entry["files"]) + 1
+        library.install(entry, net.download,
+                        lambda i, n: draw_progress(app, "Installing...", i + 1, steps))
+        draw_progress(app, "Done", 1, 1)
     except net.StoreError as e:
-        ui.notice(title, [str(e), "", "Nothing was changed.", "Try again in a few minutes."])
-        return False
+        ui.notice(app["name"], [str(e), "", "Nothing was changed."])
     except (OSError, ValueError) as e:
         print("Install failed:", repr(e))
-        ui.notice(title, ["Couldn't install this app."])
-        return False
+        ui.notice(app["name"], ["Couldn't install this app.", "", "Nothing was changed."])
     finally:
         net.off()
+        icons.clear()
         ui.flush()
-    return True
 
 
-def has_update(name, info):
-    app = find(name)
-    return app is not None and app["version"] != info["version"]
-
-
-def find(name):
-    for app in online or []:
-        if app["id"] == name:
-            return app
-    return None
-
-
-def installed_page(name):
-    while True:
-        info = library.installed().get(name)
-        if info is None:
-            return
-        actions = [("Open", "")]
-        if has_update(name, info):
-            actions.append(("Update", "to " + find(name)["version"]))
-        actions.append(("Remove", ""))
-        title = "{} {}".format(info["name"], info["version"]).strip()
-        pick = ui.choose(title, actions)
-        if pick is None:
-            return
-        action = actions[pick][0]
-        if action == "Open":
-            open_app(name)
-        elif action == "Update":
-            install(find(name))
-        elif confirm("Remove " + info["name"] + "?", "Yes, remove it"):
-            library.remove(name)
-            return
-
-
-def details_page(app):
-    # Description of an app that isn't installed yet
-    size = sum(f["size"] for f in app["files"])
-    lines = wrap(app["description"], screen.width - 16)[:6]
-    lines += ["", "Version {}, {} KB".format(app["version"], (size + 1023) // 1024)]
-    ui.message(app["name"], lines, "A: Back   B: Install")
-    ui.flush()
-    while True:
-        b = ui.button()
-        if b == BUTTON_A:
-            return
-        if b == BUTTON_B:
-            break
-    if install(app):
-        installed_page(app["id"])
-
-
-def fetch():
-    global online
-    ui.message("Store", ["Looking for apps..."])
+def check():
+    ui.message("Store", ["", "Checking for new apps..."])
     try:
         net.connect()
-        online = [a for a in net.index()
-                  if library.valid_id(a["id"]) and not a.get("usb_only")]
-        return True
+        update_list()
+        try:
+            library.save_icons(online, net.download)
+        except (net.StoreError, OSError) as e:
+            print("Icons:", repr(e))  # they're only pictures, carry on without
     except net.StoreError as e:
         ui.notice("Store", [str(e), "", "You can change WiFi", "in the Settings app."])
-        return False
     finally:
         net.off()
+        icons.clear()
         ui.flush()
-
-
-def browse_page():
-    if online is None and not fetch():
-        return
-    selected = 0
-    while True:
-        mine = library.installed()
-        items = []
-        for app in online:
-            tag = ""
-            if app["id"] in mine:
-                tag = "Update" if has_update(app["id"], mine[app["id"]]) else "Installed"
-            elif is_dir("/system/apps/" + app["id"]):
-                tag = "On USB disk"
-            items.append((app["name"], tag))
-        items.append(("Check again", ""))
-        pick = ui.choose("Get apps", items, selected)
-        if pick is None:
-            return
-        selected = pick
-        if pick == len(online):
-            fetch()
-        elif online[pick]["id"] in mine:
-            installed_page(online[pick]["id"])
-        else:
-            details_page(online[pick])
 
 
 selected = 0
@@ -163,17 +293,16 @@ selected = 0
 
 def update():
     global selected
-    mine = library.installed()
-    names = sorted(mine, key=lambda n: mine[n]["name"].lower())
-    items = [(mine[n]["name"], "Update" if has_update(n, mine[n]) else "") for n in names]
-    items.append((GET_APPS, "{} KB free".format(library.free() // 1024)))
-    selected = ui.choose("Store", items, selected, back=False)
-    if selected < len(names):
-        installed_page(names[selected])
+    app, selected = home(selected)
+    if app is None:
+        check()
+        selected = 0
     else:
-        browse_page()
+        app_page(app["id"])
 
 
 library.tidy()
 ui.start()
+if not online:
+    check()
 run(update)

@@ -5,6 +5,8 @@ import json
 import os
 
 ROOT = "/apps"
+USB = "/system/apps"
+ICONS = ROOT + "/.icons"  # icons for apps that aren't installed yet
 SPARE = 32 * 1024  # always leave this much room for settings
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_"
 
@@ -56,20 +58,64 @@ def tidy():
             _delete(ROOT + "/" + name)
 
 
+def _info(folder, name):
+    info = {"name": name, "version": "", "description": ""}
+    try:
+        with open(folder + "/app.json") as f:
+            info.update(json.loads(f.read()))
+    except (OSError, ValueError):
+        pass
+    return info
+
+
 def installed():
-    # {id: {"name", "version"}}
-    apps = {}
-    for app in _listdir(ROOT):
-        if app[0] == "." or not file_exists("{}/{}/__init__.py".format(ROOT, app)):
-            continue
-        info = {"name": app, "version": ""}
-        try:
-            with open("{}/{}/app.json".format(ROOT, app)) as f:
-                info.update(json.loads(f.read()))
-        except (OSError, ValueError):
-            pass
-        apps[app] = info
-    return apps
+    # {id: {"name", "version", "description"}}
+    return {app: _info(ROOT + "/" + app, app) for app in _listdir(ROOT)
+            if app[0] != "." and file_exists("{}/{}/__init__.py".format(ROOT, app))}
+
+
+def on_usb(app):
+    # The same details for an app on the USB disk, or None
+    folder = USB + "/" + app
+    return _info(folder, app) if file_exists(folder + "/__init__.py") else None
+
+
+def icon_path(app, entry):
+    # Where to find an app's icon on the badge, or None
+    paths = ["{}/{}/icon.png".format(ROOT, app), "{}/{}/icon.png".format(USB, app)]
+    if entry:
+        paths.append(cached_icon(entry))
+    for path in paths:
+        if path and file_exists(path):
+            return path
+    return None
+
+
+def icon_file(entry):
+    for f in entry["files"]:
+        if f["path"] == "icon.png" and f["size"] <= 8192:
+            return f
+    return None
+
+
+def cached_icon(entry):
+    f = icon_file(entry)
+    return "{}/{}.png".format(ICONS, f["sha256"][:16]) if f else None
+
+
+def save_icons(entries, download):
+    # Fetch icons for apps that aren't on the badge, and drop ones not needed now
+    _make_dirs(ICONS)
+    wanted = [cached_icon(e) for e in entries]
+    for name in _listdir(ICONS):
+        if ICONS + "/" + name not in wanted:
+            _delete(ICONS + "/" + name)
+    for entry in entries:
+        if icon_path(entry["id"], entry) is None and icon_file(entry):
+            f = icon_file(entry)
+            part = ICONS + "/part"
+            download(entry["id"] + "/icon.png", f["size"], f["sha256"], part)
+            os.rename(part, cached_icon(entry))
 
 
 def free():

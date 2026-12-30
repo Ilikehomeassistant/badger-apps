@@ -72,6 +72,18 @@ def _pack(source: ptr32, out: ptr8):  # noqa: B007, F821
             i += 1
 
 
+@micropython.viper
+def _flatten(pixels: ptr32):  # noqa: F821
+    # Make greys black or white, as they will be in partial updates, so icons
+    # don't change shade after the first one
+    for p in range(264 * 176):
+        v = pixels[p]
+        if (v & 0x808080) == 0:
+            pixels[p] = (v >> 24) << 24
+        else:
+            pixels[p] = v | 0xffffff
+
+
 def _wait():
     start = time.ticks_ms()
     while display.busy() and time.ticks_diff(time.ticks_ms(), start) < 5000:
@@ -92,6 +104,7 @@ def full():
     _wait()
     if _partial:
         display.command(0x3C, (0xC0,))  # border back to normal
+    _flatten(memoryview(display))
     _pack(memoryview(display), _shown)
     display.update()
     _known = True
