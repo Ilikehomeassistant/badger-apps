@@ -36,11 +36,11 @@ a { color: inherit; }
   <section class="window">
     <h1><span>Badger Apps</span></h1>
     <div class="body">
-      <p>Free apps for the Pimoroni Badger 2350. Put Store on your badge once, then install the rest over WiFi.</p>
+      <p>Free apps for the Pimoroni Badger 2350. Set your badge up once with a cable, then install apps over WiFi.</p>
       <ol>
-        <li>Download <a href="downloads/store.zip">Store</a> and unzip it.</li>
+        <li>Download the <a href="downloads/starter.zip">starter pack</a> and unzip it. It has two folders in it, <b>store</b> and <b>menu</b>.</li>
         <li>Tap RESET twice on the badge. It shows up as a drive called BADGER.</li>
-        <li>Copy the <b>store</b> folder (the one with <b>__init__.py</b> directly inside) into <b>apps</b> on that drive.</li>
+        <li>Copy both folders into <b>apps</b> on that drive, and say yes to replacing files.</li>
         <li>Eject the drive, then open Store from the badge's menu.</li>
       </ol>
     </div>
@@ -53,6 +53,8 @@ a { color: inherit; }
     <h2><span>Good to know</span></h2>
     <div class="body">
       <p>The badge needs its WiFi set up first, in <b>secrets.py</b> or with the Settings app.</p>
+      <p>The starter pack changes the badge's main menu so it shows the apps you install. To undo that, copy the <a href="downloads/menu_original.zip">original menu</a> back into <b>apps</b>.</p>
+      <p>Already have Store? Get the starter pack again to update it. Store can't update itself.</p>
       <p>These are hobby apps, not made by Pimoroni. <a href="https://github.com/Ilikehomeassistant/badger-apps">Read the code on GitHub</a>.</p>
     </div>
   </section>
