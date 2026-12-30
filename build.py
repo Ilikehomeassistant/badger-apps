@@ -20,7 +20,7 @@ def make_zip(name, files):
     # Fixed dates, so a zip only changes when what's in it does
     with zipfile.ZipFile(ROOT / "downloads" / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for f in files:
-            entry = zipfile.ZipInfo(f.relative_to(ROOT).as_posix(), (2026, 1, 1, 0, 0, 0))
+            entry = zipfile.ZipInfo(f.relative_to(ROOT).as_posix().replace("menu_original/", "menu/"), (2026, 1, 1, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(entry, f.read_bytes())
 
@@ -61,6 +61,6 @@ for info_file in sorted(ROOT.glob("*/app.json")):
 
 # What a new badge needs: Store, and the menu that shows the apps it installs
 make_zip("starter", files_in("store") + files_in("menu"))
-make_zip("menu_original", files_in("menu_original"))
+make_zip("menu_original", files_in("menu_original"))  # unzips as "menu", ready to copy back
 
 (ROOT / "index.json").write_text(json.dumps({"apps": apps}, separators=(",", ":")), "utf-8", newline="\n")
