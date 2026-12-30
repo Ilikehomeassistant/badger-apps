@@ -181,9 +181,8 @@ def draw_page(app):
         where = "{} KB".format((sum(f["size"] for f in app["entry"]["files"]) + 1023) // 1024)
     ui.text("Version {}, {}".format(app["version"], where) if app["version"] else where, 66, 40)
     if app["update"]:
-        ui.text("Version {} is ready".format(app["entry"]["version"]), 66, 54)
-    elif app["here"]:
-        ui.text("DOWN: remove", 66, 54)
+        ready = "Version {} is ready".format(app["entry"]["version"])
+        ui.text(ready + ("    DOWN: Delete" if app["here"] else ""), 66, 54)
     screen.font = NAME_FONT
 
     y = 80
@@ -191,7 +190,8 @@ def draw_page(app):
         ui.text(line, 8, y)
         y += 15
     if app["here"] or app["usb"]:
-        labels("Back", "Open", "Update" if app["update"] else "")
+        # C is taken while there's an update, so DOWN deletes then (it always works)
+        labels("Back", "Open", "Update" if app["update"] else "Delete" if app["here"] else "")
     else:
         labels("Back", "Install", "")
     ui.show()
@@ -212,8 +212,8 @@ def app_page(name):
             open_app(app)
         elif (b == BUTTON_B and not ready) or (b == BUTTON_C and app["update"]):
             install(name)
-        elif b == BUTTON_DOWN and app["here"] and \
-                ui.choose("Remove " + app["name"] + "?", [("No, keep it", ""), ("Yes, remove it", "")]) == 1:
+        elif b in (BUTTON_C, BUTTON_DOWN) and app["here"] and \
+                ui.choose("Delete " + app["name"] + "?", [("No, keep it", ""), ("Yes, delete it", "")]) == 1:
             library.remove(name)
             icons.clear()
             if details(name) is None:
