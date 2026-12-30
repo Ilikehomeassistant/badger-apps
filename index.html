@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Badger Apps</title>
+<link rel="icon" href="store/icon.png">
+<style>
+:root { color-scheme: light; --ink: #111; --paper: #fff; --desk: #b9b9b9; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px 48px; color: var(--ink); font: 16px/1.5 ui-monospace, Consolas, Menlo, monospace;
+  background: var(--desk) repeating-conic-gradient(#a9a9a9 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
+main { max-width: 720px; margin: auto; display: grid; gap: 20px; }
+.window { background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.window > h1, .window > h2 { margin: 0; padding: 6px 12px; font-size: 18px; text-align: center; border-bottom: 2px solid var(--ink);
+  background: repeating-linear-gradient(var(--paper) 0 3px, var(--ink) 3px 4px) center / 100% 20px no-repeat; }
+.window > h1 span, .window > h2 span { background: var(--paper); padding: 0 12px; }
+.body { padding: 14px 18px; }
+.body p { margin: 0 0 10px; }
+ol { margin: 0; padding-left: 24px; }
+li { margin: 4px 0; }
+.app { display: grid; grid-template-columns: 72px 1fr auto; gap: 16px; align-items: center; padding: 14px 18px; border-top: 2px solid var(--ink); }
+.app:first-child { border-top: 0; }
+.app img { width: 72px; height: 72px; image-rendering: pixelated; background: #ddd; border: 2px solid var(--ink); padding: 10px; }
+.app h3 { margin: 0; font-size: 17px; }
+.app p { margin: 2px 0 0; font-size: 14px; }
+.app small { font-weight: normal; color: #555; }
+a.get { display: inline-block; padding: 8px 14px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); text-decoration: none; }
+a.get:hover, a.get:focus-visible { background: var(--ink); color: var(--paper); }
+a { color: inherit; }
+@media (max-width: 520px) { .app { grid-template-columns: 56px 1fr; } .app img { width: 56px; height: 56px; padding: 2px; } .app a.get { grid-column: 1 / -1; text-align: center; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="window">
+    <h1><span>Badger Apps</span></h1>
+    <div class="body">
+      <p>Free apps for the Pimoroni Badger 2350. Put Store on your badge once, then install the rest over WiFi.</p>
+      <ol>
+        <li>Download <a href="downloads/store.zip">Store</a> and unzip it.</li>
+        <li>Tap RESET twice on the badge. It shows up as a drive called BADGER.</li>
+        <li>Copy the <b>store</b> folder into <b>apps</b> on that drive.</li>
+        <li>Eject the drive, then open Store from the badge's menu.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="window">
+    <h2><span>Apps</span></h2>
+    <div id="apps"><p class="body">Loading the app list...</p></div>
+  </section>
+  <section class="window">
+    <h2><span>Good to know</span></h2>
+    <div class="body">
+      <p>The badge needs its WiFi set up first, in <b>secrets.py</b> or with the Settings app.</p>
+      <p>These are hobby apps, not made by Pimoroni. <a href="https://github.com/Ilikehomeassistant/badger-apps">Read the code on GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+<script>
+const box = document.getElementById("apps");
+const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+fetch("index.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(({ apps }) => {
+  box.replaceChildren(...apps.map(a => make("article", { className: "app" },
+    make("img", { src: a.id + "/icon.png", alt: "" }),
+    make("div", {}, make("h3", {}, a.name + " ", make("small", {}, a.version)), make("p", {}, a.description)),
+    make("a", { className: "get", href: "downloads/" + a.id + ".zip", ariaLabel: "Download " + a.name }, "Download"))));
+}).catch(() => { box.replaceChildren(make("p", { className: "body" }, "The app list didn't load. Try refreshing the page.")); });
+</script>
+</body>
+</html>
