@@ -17,6 +17,7 @@ REGIONS = (("eu", "Ireland / Europe"), ("us", "USA / Canada"), ("australia", "Au
            ("nz", "New Zealand"), ("chile", "Chile"), ("cuba", "Cuba"), ("egypt", "Egypt"),
            ("lebanon", "Lebanon"), ("moldova", "Moldova"))
 
+store.repair()
 values = store.load()
 apps = appsettings.find()
 
@@ -28,7 +29,7 @@ def save(changes, done):
     if ok:
         ui.notice("Saved", done)
     else:
-        ui.notice("Not saved", ["This badge's firmware didn't", "pick up the change. Edit", "secrets.py over USB instead."])
+        ui.notice("Not saved", ["The badge couldn't save that.", "It may be full."])
 
 
 def wifi_join(name, locked):

@@ -30,6 +30,7 @@ The standard menu only shows apps on the USB drive. This one is Pimoroni's menu,
 - **"WiFi isn't set up yet".** See step 4 above.
 - **"The app list isn't genuine".** What arrived wasn't signed by this store. A WiFi login page can cause it, so try another network. Nothing was installed.
 - **"The store sent an old app list".** This can happen for a few minutes after an update. Try again later.
+- **Clock stops with "no attribute 'require'".** Settings 1.5 and older saved a file that Clock can't use. Update Settings to 1.6 or newer and open it once. Nothing you've saved is lost.
 - **An app has no page in Settings.** Not every app has settings. RTE News needs version 1.3 or newer; what you chose before is still used.
 - **An install failed.** The version you had is still there. If the badge lost power part way through, open Store once and it tidies up.
 - **Updating Store.** Store can't update itself. Copy the new `store` folder on over USB.
