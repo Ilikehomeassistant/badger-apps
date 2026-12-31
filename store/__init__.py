@@ -1,5 +1,12 @@
 # Store for Badger 2350: install apps over WiFi and open them.
 
+try:
+    import splash
+    splash.show()  # first, so everything else gets ready behind it
+except Exception as e:  # noqa: BLE001
+    print("No splash screen:", repr(e))
+    splash = None
+
 import library
 import net
 import ui
@@ -335,6 +342,8 @@ def update():
 
 
 library.tidy()
+if splash:
+    splash.wait()
 ui.start()
 if not online:
     check()

@@ -6,6 +6,13 @@
 # It only reads. Opening an app restarts the badge, so WiFi is always off here:
 # the network shown is the saved one, and it isn't turned on to check.
 
+try:
+    import splash
+    splash.show()  # first, so everything else gets ready behind it
+except Exception as e:  # noqa: BLE001
+    print("No splash screen:", repr(e))
+    splash = None
+
 import gc
 import os
 
@@ -103,7 +110,7 @@ PAGES = (
     (("Battery", battery), ("Battery voltage", voltage), ("Power", power), ("Memory", memory),
      ("Badge storage", lambda: storage("/")), ("USB disk", lambda: storage("/system"))),
     (("Chip speed", speed), ("Chip temperature", temperature), ("Awake for", awake), ("Saved WiFi", network),
-     ("Firmware", firmware), ("MicroPython", micropython), ("This app", lambda: "by atomicdude")),
+     ("Firmware", firmware), ("MicroPython", micropython)),
 )
 
 
@@ -210,4 +217,6 @@ def update():
     wait_for_button_or_alarm(timeout=15000)
 
 
+if splash:
+    splash.wait()
 run(update)

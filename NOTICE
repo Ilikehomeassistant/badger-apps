@@ -9,4 +9,9 @@ This product includes software from other projects, under their own licences:
 - store/epd.py and settings/epd.py, a port of a change proposed to Pimoroni's
   badger2350 by finebyte, with a waveform from Waveshare (both MIT)
 
+The names on the opening screens (splash.png in store and System_Stats) are
+pictures of text set in Atkinson Hyperlegible Mono, Copyright 2020-2024 The
+Atkinson Hyperlegible Mono Project Authors (SIL Open Font License 1.1). The
+font itself isn't included.
+
 See THIRD_PARTY_LICENSES.txt for the details and the full licence texts.
