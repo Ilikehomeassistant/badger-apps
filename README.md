@@ -4,6 +4,8 @@ Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and
 
 **Get them:** https://ilikehomeassistant.github.io/badger-apps/
 
+Tested on a Badger 2350 with firmware v3.1.1. System Stats shows which version yours has.
+
 ## What's here
 
 | App | What it does |
