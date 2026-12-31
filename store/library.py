@@ -21,6 +21,20 @@ def valid_file(name):
     return all(p and p[0] != "." and "\\" not in p for p in parts) and len(parts) <= 4
 
 
+def valid_entry(entry):
+    # Does this app from the list have everything Store needs, in the right form?
+    try:
+        files = entry["files"]
+        return (valid_id(entry["id"])
+                and all(isinstance(entry[k], str) for k in ("name", "version", "description"))
+                and isinstance(files, list) and 0 < len(files) <= 100
+                and all(valid_file(f["path"]) and type(f["size"]) is int and f["size"] >= 0
+                        and len(f["sha256"]) == 64 and all(c in "0123456789abcdef" for c in f["sha256"])
+                        for f in files))
+    except (KeyError, TypeError, AttributeError):
+        return False
+
+
 def _listdir(path):
     try:
         return os.listdir(path)
@@ -62,8 +76,11 @@ def _info(folder, name):
     info = {"name": name, "version": "", "description": ""}
     try:
         with open(folder + "/app.json") as f:
-            info.update(json.loads(f.read()))
-    except (OSError, ValueError):
+            found = json.loads(f.read())
+        for k in info:
+            if isinstance(found.get(k), str):
+                info[k] = found[k]
+    except (OSError, ValueError, AttributeError):
         pass
     return info
 

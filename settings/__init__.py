@@ -35,13 +35,20 @@ def save(changes, done):
 
 
 def wifi_join(name, locked):
+    # The saved password can be used again, but is never shown
     password = ""
-    if name == values.get("WIFI_SSID"):
-        password = values.get("WIFI_PASSWORD", "")
     ask = locked
+    kept = values.get("WIFI_PASSWORD", "") if name == values.get("WIFI_SSID") else ""
+    if locked and kept:
+        pick = ui.choose("Password for this network", [("Use the saved one", ""), ("Type a new one", "")])
+        if pick is None:
+            return
+        ask = pick == 1
+        if not ask:
+            password = kept
     while True:
         if ask:
-            typed = keyboard.ask(name, password, 8)
+            typed = keyboard.ask(name, "" if password == kept else password, 8)
             if typed is None:
                 return
             password = typed

@@ -4,19 +4,55 @@ Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and
 
 **Get them:** https://ilikehomeassistant.github.io/badger-apps/
 
+## What's here
+
+| App | What it does |
+| --- | --- |
+| Store | Lists the apps here, and installs, updates, opens and deletes them over WiFi. |
+| Settings | Joins WiFi with an on-screen keyboard. Also sets the time zone, clock changes, the weather app's place and how often RTE News refreshes. |
+| RTE News | The latest RTÉ headlines. Unofficial. |
+| Dice | Rolls one to five dice. |
+
 ## Setting up a badge
 
-Copy `store` and `menu` into `apps` on the badge's USB drive (`downloads/starter.zip` has both). The standard menu only shows apps on the USB drive. This one also shows the apps Store installs, which are kept in the badge's own storage. `menu_original` is the standard menu, if you want to go back.
+1. Download [starter.zip](https://ilikehomeassistant.github.io/badger-apps/downloads/starter.zip) and unzip it. It has two folders, `store` and `menu`.
+2. Tap RESET twice on the badge. It shows up as a USB drive called BADGER.
+3. Copy your badge's own `apps/menu` somewhere safe, then copy both folders into `apps` on the drive, replacing `menu`.
+4. Set up WiFi: either put `WIFI_SSID` and `WIFI_PASSWORD` in `secrets.py` on the drive, or copy on the `settings` folder from [settings.zip](https://ilikehomeassistant.github.io/badger-apps/downloads/settings.zip) and use the Settings app.
+5. Eject the drive and open Store from the menu.
+
+The standard menu only shows apps on the USB drive. This one also shows the apps Store installs, which are kept in the badge's own storage. `menu_original` is the standard menu, if you want to go back.
+
+## If something goes wrong
+
+- **Changes to `secrets.py` do nothing.** Once you've saved something in Settings, the badge uses its own copy and ignores the one on the USB drive. To switch back, choose "Use USB settings" in Settings.
+- **An app you copied over USB doesn't change.** If the same app was installed by Store, that copy is used instead. Delete it in Store.
+- **"WiFi isn't set up yet".** See step 4 above.
+- **"The app list isn't genuine".** What arrived wasn't signed by this store. A WiFi login page can cause it, so try another network. Nothing was installed.
+- **"The store sent an old app list".** This can happen for a few minutes after an update. Try again later.
+- **An install failed.** The version you had is still there. If the badge lost power part way through, open Store once and it tidies up.
+- **Updating Store.** Store can't update itself. Copy the new `store` folder on over USB.
+- **Undoing it all.** Copy your saved `menu` folder back, and delete `store` from `apps`. Delete installed apps in Store first, to free up their space.
+
+## How Store checks apps
+
+The list of apps is signed on the author's computer. Store has the public key, checks the signature before using the list, and checks each file against the SHA-256 in it. It also refuses lists older than one it has already seen.
+
+This shows that an app came from this store unchanged. It doesn't limit what an app can do: like any badge app, it can use the whole badge, including your WiFi password. Someone who controls the network can still stop updates from arriving.
 
 ## Adding an app
 
-1. Make a folder with `__init__.py`, `icon.png` (24 x 24) and `app.json` (name, version, description).
+1. Make a folder with `__init__.py`, `icon.png` (24 x 24), `app.json` (name, version, description) and `LICENSE.txt`.
 2. Don't write `/system/apps/...` in the code. Apps from Store run from `/apps`, and the badge already sets the working folder and import path.
-3. Run `python build.py`, then commit and push.
+3. Run `pip install cryptography` once, then `python build.py`, then commit and push.
 
 To update an app, change its version in `app.json` and do step 3 again.
 
-Never add `secrets.py`. It has your WiFi password in it.
+`build.py` needs the store's private signing key, which isn't in this repo. It looks in `.badger-store/signing-key.pem` in your home folder, or wherever `BADGER_STORE_KEY` says. To run your own store, make your own key, and change the public key in `store/signed.py` and the address in `store/net.py`.
+
+Never put an old `apps.signed` back, because badges will refuse it. To undo a change, undo the app and run `build.py` again.
+
+Never add `secrets.py` or the signing key. `secrets.py` has your WiFi password in it.
 
 ## Licence
 
@@ -29,6 +65,6 @@ Copyright 2026 Ilikehomeassistant. Everything here is under the [Apache License 
 | `store/epd.py`, `settings/epd.py` | MIT. A port of a [proposed firmware change](https://github.com/pimoroni/badger2350/pull/35) by finebyte, using a waveform from Waveshare. |
 | The striped title bar in RTE News, Settings and Store | MIT, Copyright (c) 2026 Pimoroni Ltd. Adapted from the `list` app in badger2350. |
 
-The zips in `downloads` hold the same files, under the same licences. The full texts are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), and [NOTICE](NOTICE) has the attributions.
+Each app's `LICENSE.txt` has the licences for that app, and is included in the downloads and when Store installs it. The full texts are also in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), and [NOTICE](NOTICE) has the attributions.
 
 RTE News is unofficial and isn't connected with RTÉ. RTÉ's name, trademarks and headlines belong to RTÉ and aren't covered by these licences. The fonts are part of the badge's firmware and aren't included here.

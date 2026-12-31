@@ -14,9 +14,13 @@ ROWS = 4
 TOP = 17
 
 # The store's app list is kept, so Store opens straight away and works offline
-saved = {"apps": []}
+# A list with no serial is from before Store checked signatures, so it isn't used.
+saved = {"apps": [], "serial": 0}
 State.load("store", saved)
-online = saved["apps"]
+if type(saved["serial"]) is not int or type(saved["apps"]) is not list:
+    saved = {"apps": [], "serial": 0}
+serial = saved["serial"]
+online = [e for e in saved["apps"] if library.valid_entry(e)] if serial else []
 icons = {}
 
 
@@ -240,9 +244,20 @@ def draw_progress(app, note, done, total):
 
 def update_list():
     # Needs WiFi to be connected already
-    global online
-    online = [e for e in net.index() if library.valid_id(e["id"]) and not e.get("usb_only")]
-    State.save("store", {"apps": online})
+    global online, serial
+    serial, apps = net.index(serial)
+    online = [e for e in apps if library.valid_entry(e) and not e.get("usb_only")]
+    State.save("store", {"apps": online, "serial": serial})
+
+
+def problem(title, e):
+    # Say what went wrong, and what to do about it if it's the WiFi
+    lines = [str(e), "", "Nothing was changed."]
+    if isinstance(e, net.NoWiFi) and not (library.on_usb("settings") or "settings" in library.installed()):
+        lines = [str(e), "", "Plug into USB, tap RESET twice", "and edit secrets.py, or copy on", "the Settings app."]
+    elif isinstance(e, net.WiFiError):
+        lines = [str(e), "", "Open Settings from the menu", "and choose WiFi."]
+    ui.notice(title, lines)
 
 
 def install(name):
@@ -261,7 +276,7 @@ def install(name):
                         lambda i, n: draw_progress(app, "Installing...", i + 1, steps))
         draw_progress(app, "Done", 1, 1)
     except net.StoreError as e:
-        ui.notice(app["name"], [str(e), "", "Nothing was changed."])
+        problem(app["name"], e)
     except (OSError, ValueError) as e:
         print("Install failed:", repr(e))
         ui.notice(app["name"], ["Couldn't install this app.", "", "Nothing was changed."])
@@ -281,7 +296,7 @@ def check():
         except (net.StoreError, OSError) as e:
             print("Icons:", repr(e))  # they're only pictures, carry on without
     except net.StoreError as e:
-        ui.notice("Store", [str(e), "", "You can change WiFi", "in the Settings app."])
+        problem("Store", e)
     finally:
         net.off()
         icons.clear()
