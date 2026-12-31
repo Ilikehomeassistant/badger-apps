@@ -8,7 +8,8 @@ its version so badges offer the update:
 
 apps.signed is the list Store reads. It's signed with a private key, which is
 kept outside this folder and must never be published. index.json is for the
-website, and for Store 2.1 and older.
+website, and for Store 2.1 and older. Who published each app comes from
+publishers.json, not from the app.
 """
 import getpass
 import hashlib
@@ -30,6 +31,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "store"))
 sys.path.append(str(ROOT / "settings"))
 import appsettings  # noqa: E402  the same checks the badge does
+import publishers  # noqa: E402
 import signed  # noqa: E402
 
 
@@ -79,6 +81,7 @@ def files_in(folder):
 
 
 key = load_key()  # first, so nothing is changed if it's missing
+published = publishers.load((ROOT / publishers.FILE).read_text("utf-8"), [f.parent.name for f in ROOT.glob("*/app.json")])
 apps = []
 (ROOT / "downloads").mkdir(exist_ok=True)
 for old in (ROOT / "downloads").glob("*.zip"):
@@ -107,16 +110,12 @@ for info_file in sorted(ROOT.glob("*/app.json")):
         except appsettings.Bad as e:
             raise SystemExit(f"{folder.name}/{appsettings.FILE}: {e}")
 
-    author = info.get("author")  # optional
-    if author is not None and (not isinstance(author, str) or not 0 < len(author.strip()) <= 40):
-        raise SystemExit(f"{folder.name}: author should be 1 to 40 characters, or left out")
-
     make_zip(folder.name, files)
 
     apps.append({
         "id": folder.name,
         **{k: info[k] for k in ("name", "version", "description")},
-        **({"author": author.strip()} if author else {}),
+        **published[folder.name],  # author and github
         "usb_only": info.get("usb_only", False),
         "files": [{"path": f.relative_to(folder).as_posix(), "size": f.stat().st_size,
                    "sha256": hashlib.sha256(f.read_bytes()).hexdigest()} for f in files],

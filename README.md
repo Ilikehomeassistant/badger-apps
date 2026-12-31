@@ -44,22 +44,33 @@ This shows that an app came from this store unchanged. It doesn't limit what an 
 
 ## Adding an app
 
-1. Make a folder with `__init__.py`, `icon.png` (24 x 24), `app.json` and `LICENSE.txt`. `app.json` looks like this. `author` is you, up to 40 characters, and Store shows it on your app's page. You can leave it out.
+1. Make a folder with `__init__.py`, `icon.png` (24 x 24), `app.json` and `LICENSE.txt`. `app.json` looks like this.
 
    ```json
-   {"name": "Tea Timer", "version": "1.0", "author": "your name", "description": "Tells you when the tea is ready."}
+   {"name": "Tea Timer", "version": "1.0", "description": "Tells you when the tea is ready."}
    ```
 2. Don't write `/system/apps/...` in the code. Apps from Store run from `/apps`, and the badge already sets the working folder and import path.
 3. If it has options, add a `settings.json` and they'll show up in the Settings app. See [SETTINGS.md](SETTINGS.md).
-4. Run `pip install cryptography` once, then `python build.py`, then commit and push.
+4. Add the app to `publishers.json`, with the GitHub account that published it. See [Author badges](#author-badges).
+5. Run `pip install cryptography` once, then `python build.py`, then commit and push.
 
-To update an app, change its version in `app.json` and do step 4 again.
+To update an app, change its version in `app.json` and do step 5 again.
 
 `build.py` needs the store's private signing key, which isn't in this repo. It looks in `.badger-store/signing-key.pem` in your home folder, or wherever `BADGER_STORE_KEY` says. To run your own store, make your own key, and change the public key in `store/signed.py` and the address in `store/net.py`.
 
 Never put an old `apps.signed` back, because badges will refuse it. To undo a change, undo the app and run `build.py` again.
 
 Never add `secrets.py` or the signing key. `secrets.py` has your WiFi password in it.
+
+## Author badges
+
+Store and the website show who published each app, as a small badge. It's the GitHub account that opened the pull request that added the app, or that pushed it, whatever the app itself or its commits say. It doesn't mean the app has been checked or is safe.
+
+The accounts are in `publishers.json`, which is only changed by hand, so an update from someone else doesn't change an app's badge. `python publishers.py dice` shows what GitHub says about an app. `build.py` stops if an app isn't listed.
+
+The badge shows the GitHub username, unless the repo's owner has set another name for that account under `names`. Two accounts can't have the same name, or ones that look alike.
+
+The badge goes by the app's folder name. If you copy your own app on over USB with the same folder name as one in the store, Store shows the store's badge on it.
 
 ## Licence
 

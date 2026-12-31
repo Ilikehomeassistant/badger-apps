@@ -65,7 +65,7 @@ const make = (tag, props, ...kids) => { const e = Object.assign(document.createE
 fetch("index.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(({ apps }) => {
   box.replaceChildren(...apps.map(a => make("article", { className: "app" },
     make("img", { src: a.id + "/icon.png", alt: "" }),
-    make("div", {}, make("h3", {}, a.name + " ", make("small", {}, a.version + (a.author ? " by " + a.author : ""))), make("p", {}, a.description)),
+    make("div", {}, make("h3", {}, a.name + " ", make("small", {}, a.version, ...(a.author && a.github ? [" by ", make("a", { href: "https://github.com/" + a.github }, a.author)] : []))), make("p", {}, a.description)),
     make("a", { className: "get", href: "downloads/" + a.id + ".zip", ariaLabel: "Download " + a.name }, "Download"))));
 }).catch(() => { box.replaceChildren(make("p", { className: "body" }, "The app list didn't load. Try refreshing the page.")); });
 </script>

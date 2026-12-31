@@ -35,9 +35,9 @@ def valid_entry(entry):
         return False
 
 
-def author(info):
-    # Who made an app, or "" if it doesn't say. Anyone can put anything here.
-    name = info.get("author")
+def author(entry):
+    # Who published an app, or "". Only the signed list says, never the app itself.
+    name = entry.get("author") if entry else None
     return name.strip()[:40] if isinstance(name, str) else ""
 
 
@@ -79,7 +79,7 @@ def tidy():
 
 
 def _info(folder, name):
-    info = {"name": name, "version": "", "description": "", "author": ""}
+    info = {"name": name, "version": "", "description": ""}
     try:
         with open(folder + "/app.json") as f:
             found = json.loads(f.read())
@@ -92,7 +92,7 @@ def _info(folder, name):
 
 
 def installed():
-    # {id: {"name", "version", "description", "author"}}
+    # {id: {"name", "version", "description"}}
     return {app: _info(ROOT + "/" + app, app) for app in _listdir(ROOT)
             if app[0] != "." and file_exists("{}/{}/__init__.py".format(ROOT, app))}
 

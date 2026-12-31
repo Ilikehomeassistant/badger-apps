@@ -44,7 +44,7 @@ def details(name):
         "name": info["name"],
         "version": info["version"],
         "description": info["description"],
-        "author": library.author(info),
+        "author": library.author(entry),
         "entry": entry,
         "here": here is not None,
         "usb": here is None and usb is not None,
@@ -109,6 +109,16 @@ def tag(label, right, y, on):
     return w
 
 
+def badge_tag(label, x, y, room, ink):
+    # Who published it, in a small outlined tag. Cut short if there isn't room.
+    screen.font = SMALL_FONT
+    label = ui.fit(ui.printable(label), room - 8)
+    screen.pen = ink
+    screen.shape(shape.rectangle(x, y, ui.width(label) + 8, 14).stroke(1))
+    ui.text(label, x + 4, y + 1)
+    screen.font = NAME_FONT
+
+
 def draw_row(app, y, on):
     if on:
         screen.pen = color.black
@@ -120,7 +130,11 @@ def draw_row(app, y, on):
     label = "Update" if app["update"] else "Open" if app["here"] or app["usb"] else "Get"
     room = screen.width - 50 - tag(label, screen.width - 6, y + 9, on)
     screen.pen = color.white if on else color.black
-    ui.text(ui.fit(ui.printable(app["name"]), room), 42, y + 3)
+    name = ui.fit(ui.printable(app["name"]), room)
+    ui.text(name, 42, y + 3)
+    left = room - ui.width(name) - 8
+    if app["author"] and left >= 50:  # it's on the app's page too
+        badge_tag(app["author"], 50 + ui.width(name), y + 3, left, screen.pen)
     screen.font = SMALL_FONT
     ui.text(ui.fit(ui.printable(app["description"]), room), 42, y + 19)
     screen.font = NAME_FONT
@@ -186,13 +200,14 @@ def draw_page(app):
         where = "{} KB".format((sum(f["size"] for f in app["entry"]["files"]) + 1023) // 1024)
     ui.text("Version {}, {}".format(app["version"], where) if app["version"] else where, 66, 40)
     if app["author"]:
-        ui.text(ui.fit(ui.printable("by " + app["author"]), 190), 66, 53)
+        badge_tag("by " + app["author"], 66, 53, 190, color.black)
+        screen.font = SMALL_FONT
     if app["update"]:
         ready = "Version {} is ready".format(app["entry"]["version"])
-        ui.text(ready + ("    DOWN: Delete" if app["here"] else ""), 66, 66)
+        ui.text(ready + ("    DOWN: Delete" if app["here"] else ""), 66, 68)
     screen.font = NAME_FONT
 
-    y = 80
+    y = 84 if app["update"] else 80
     for line in wrap(app["description"], screen.width - 16)[:5]:
         ui.text(line, 8, y)
         y += 15
