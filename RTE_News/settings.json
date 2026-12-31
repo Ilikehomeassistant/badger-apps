@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "title": "RTÉ News",
+  "fields": [
+    {
+      "key": "minutes",
+      "title": "Refresh every",
+      "type": "choice",
+      "default": 30,
+      "options": [
+        [15, "15 minutes"],
+        [30, "30 minutes"],
+        [60, "1 hour"],
+        [180, "3 hours"],
+        [0, "Only with B"]
+      ]
+    }
+  ]
+}

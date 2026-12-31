@@ -4,11 +4,13 @@
 # B                     refresh now
 #
 # Headlines are cached, so turning pages after a sleep doesn't need WiFi.
-# They refresh by themselves too, see "RTÉ News refresh" in the Settings app.
+# They refresh by themselves too. How often is in the Settings app, under App
+# settings, which settings.json adds it to.
 
 import gc
 import time
 
+import secrets
 import urequests
 import wifi
 
@@ -34,14 +36,24 @@ state = {
     "updated": "",
     "checked": 0,
     "failed": False,
-    "reason": ""
+    "reason": "",
+    "network": None
 }
 State.load("rte_news", state)
 
-# Set by the Settings app. 0 means only refresh when B is pressed
-config = {"minutes": 30}
+# Saved by the Settings app, if it's installed. 0 means only refresh when B is
+# pressed. The default is in settings.json too.
+config = {}
 State.load("rte_news_config", config)
-REFRESH_MINUTES = config["minutes"]
+REFRESH_MINUTES = config.get("minutes")
+if type(REFRESH_MINUTES) is not int or not 0 <= REFRESH_MINUTES <= 1440:
+    REFRESH_MINUTES = 30
+
+
+def network():
+    # Changes when the WiFi name or password does. It's only a short checksum,
+    # so the password itself isn't saved here.
+    return hash("{}\n{}".format(getattr(secrets, "WIFI_SSID", ""), getattr(secrets, "WIFI_PASSWORD", ""))) & 0xffff
 
 
 def now():
@@ -57,6 +69,8 @@ def set_alarm(minutes):
 
 
 def refresh_due():
+    if state["failed"] and state["network"] != network():
+        return True  # the WiFi settings were changed, so try again now
     if not REFRESH_MINUTES:
         return not state["checked"]
     return minutes_left() == 0
@@ -137,6 +151,7 @@ def refresh():
         except Exception:  # noqa: BLE001
             wifi.wlan = None
     state["checked"] = now()
+    state["network"] = network()
     State.save("rte_news", state)
     # Also clears an alarm that has just gone off
     set_alarm(REFRESH_MINUTES)

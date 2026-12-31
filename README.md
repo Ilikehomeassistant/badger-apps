@@ -9,7 +9,7 @@ Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and
 | App | What it does |
 | --- | --- |
 | Store | Lists the apps here, and installs, updates, opens and deletes them over WiFi. |
-| Settings | Joins WiFi with an on-screen keyboard. Also sets the time zone, clock changes, the weather app's place and how often RTE News refreshes. |
+| Settings | Joins WiFi with an on-screen keyboard. Also sets the time zone, clock changes and location, and has a page for each app that adds its own settings. |
 | RTE News | The latest RTÉ headlines. Unofficial. |
 | Dice | Rolls one to five dice. |
 
@@ -30,6 +30,7 @@ The standard menu only shows apps on the USB drive. This one also shows the apps
 - **"WiFi isn't set up yet".** See step 4 above.
 - **"The app list isn't genuine".** What arrived wasn't signed by this store. A WiFi login page can cause it, so try another network. Nothing was installed.
 - **"The store sent an old app list".** This can happen for a few minutes after an update. Try again later.
+- **An app has no page in Settings.** Not every app has settings. RTE News needs version 1.3 or newer; what you chose before is still used.
 - **An install failed.** The version you had is still there. If the badge lost power part way through, open Store once and it tidies up.
 - **Updating Store.** Store can't update itself. Copy the new `store` folder on over USB.
 - **Undoing it all.** Copy your saved `menu` folder back, and delete `store` from `apps`. Delete installed apps in Store first, to free up their space.
@@ -44,9 +45,10 @@ This shows that an app came from this store unchanged. It doesn't limit what an 
 
 1. Make a folder with `__init__.py`, `icon.png` (24 x 24), `app.json` (name, version, description) and `LICENSE.txt`.
 2. Don't write `/system/apps/...` in the code. Apps from Store run from `/apps`, and the badge already sets the working folder and import path.
-3. Run `pip install cryptography` once, then `python build.py`, then commit and push.
+3. If it has options, add a `settings.json` and they'll show up in the Settings app. See [SETTINGS.md](SETTINGS.md).
+4. Run `pip install cryptography` once, then `python build.py`, then commit and push.
 
-To update an app, change its version in `app.json` and do step 3 again.
+To update an app, change its version in `app.json` and do step 4 again.
 
 `build.py` needs the store's private signing key, which isn't in this repo. It looks in `.badger-store/signing-key.pem` in your home folder, or wherever `BADGER_STORE_KEY` says. To run your own store, make your own key, and change the public key in `store/signed.py` and the address in `store/net.py`.
 

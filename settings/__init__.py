@@ -1,7 +1,9 @@
-# Settings for Badger 2350: WiFi, time zone, weather location and more.
+# Settings for Badger 2350: WiFi, time zone and location, and any settings that
+# other apps have added (see appsettings.py).
 
 import os
 
+import appsettings
 import keyboard
 import store
 import ui
@@ -14,11 +16,9 @@ badge.mode(FAST_UPDATE | NON_BLOCKING)
 REGIONS = (("eu", "Ireland / Europe"), ("us", "USA / Canada"), ("australia", "Australia"),
            ("nz", "New Zealand"), ("chile", "Chile"), ("cuba", "Cuba"), ("egypt", "Egypt"),
            ("lebanon", "Lebanon"), ("moldova", "Moldova"))
-REFRESH = ((15, "15 minutes"), (30, "30 minutes"), (60, "1 hour"), (180, "3 hours"), (0, "Only with B"))
 
 values = store.load()
-news = {"minutes": 30}
-State.load("rte_news_config", news)
+apps = appsettings.find()
 
 
 def save(changes, done):
@@ -26,9 +26,6 @@ def save(changes, done):
     ok = store.save(changes)
     values = store.load()
     if ok:
-        if "WIFI_SSID" in changes:
-            # Make RTE News try again on the new network when it's next opened
-            State.modify("rte_news", {"checked": 0})
         ui.notice("Saved", done)
     else:
         ui.notice("Not saved", ["This badge's firmware didn't", "pick up the change. Edit", "secrets.py over USB instead."])
@@ -105,6 +102,9 @@ def wifi_page():
             return
 
 
+CLOCK_NOTE = ["", "The time shown changes when", "an app next sets the clock."]
+
+
 def gmt(hours):
     return "GMT{}{}".format("+" if hours >= 0 else "", hours)
 
@@ -115,7 +115,7 @@ def timezone_page():
     pick = ui.choose("Time zone (winter time)", [(gmt(h), "") for h in hours],
                      hours.index(now) if now in hours else 12)
     if pick is not None:
-        save({"TIMEZONE": hours[pick]}, ["Time zone is " + gmt(hours[pick]), "", "Open Clock and press B", "to update the time."])
+        save({"TIMEZONE": hours[pick]}, ["Time zone is " + gmt(hours[pick])] + CLOCK_NOTE)
 
 
 def region_page():
@@ -123,7 +123,7 @@ def region_page():
     now = values.get("REGION", "eu")
     pick = ui.choose("Clock changes", [(r[1], "") for r in REGIONS], codes.index(now) if now in codes else 0)
     if pick is not None:
-        save({"REGION": codes[pick]}, ["Clocks change like", REGIONS[pick][1], "", "Open Clock and press B", "to update the time."])
+        save({"REGION": codes[pick]}, ["Clocks change like", REGIONS[pick][1]] + CLOCK_NOTE)
 
 
 def place_index():
@@ -154,29 +154,98 @@ def ask_number(title, value, limit):
 
 def place_page():
     now = place_index()
-    pick = ui.choose("Weather place", [(p[0], "") for p in PLACES] + [("Type coordinates...", "")],
+    pick = ui.choose("Location", [(p[0], "") for p in PLACES] + [("Type coordinates...", "")],
                      now if now is not None and now >= 0 else 0)
     if pick is None:
         return
     if pick < len(PLACES):
         name, lat, lon = PLACES[pick]
-        save({"LAT": str(lat), "LON": str(lon)}, ["Weather is now for", name])
+        save({"LAT": str(lat), "LON": str(lon)}, ["Location is now", name])
         return
     lat = ask_number("Latitude", values.get("LAT", ""), 90)
     if lat is None:
         return
     lon = ask_number("Longitude", values.get("LON", ""), 180)
     if lon is not None:
-        save({"LAT": lat, "LON": lon}, ["Weather is now for", lat + ", " + lon])
+        save({"LAT": lat, "LON": lon}, ["Location is now", lat + ", " + lon])
 
 
-def news_page():
-    options = [r[0] for r in REFRESH]
-    now = news["minutes"]
-    pick = ui.choose("RTÉ News refresh", [(r[1], "") for r in REFRESH], options.index(now) if now in options else 1)
-    if pick is not None:
-        news["minutes"] = options[pick]
-        State.save("rte_news_config", news)
+def ask_field(field, value):
+    # A new value for one of an app's settings, or None to leave it as it is
+    kind = field["type"]
+    title = field["title"]
+    if kind == "toggle":
+        return not value
+    if kind == "choice":
+        codes = [o[0] for o in field["options"]]
+        pick = ui.choose(title, [(o[1], "") for o in field["options"]], codes.index(value))
+        return None if pick is None else codes[pick]
+    if kind == "text":
+        return keyboard.ask(title, value, 0, field["max"])
+    if kind == "secret":
+        # Like the WiFi password, a saved one is never shown
+        if value:
+            pick = ui.choose(title, [("Type a new one", ""), ("Erase it", "")])
+            if pick != 0:
+                return None if pick is None else ""
+        return keyboard.ask(title, "", 1, field["max"])
+    typed = str(value)
+    while True:
+        typed = keyboard.ask(title, typed, 1, 12)
+        if typed is None:
+            return None
+        try:
+            number = float(typed) if field["decimals"] and "." in typed else int(typed)
+        except ValueError:
+            number = None
+        if appsettings.valid(field, number):
+            return number
+        ui.notice(title, ["That needs to be a " + ("number" if field["decimals"] else "whole number"),
+                          "from {} to {}".format(field["min"], field["max"])])
+
+
+def shown(field, value):
+    kind = field["type"]
+    if kind == "toggle":
+        return "On" if value else "Off"
+    if kind == "choice":
+        return [label for v, label in field["options"] if type(v) is type(value) and v == value][0]
+    if kind == "secret":
+        return "Saved" if value else "Not set"
+    return str(value)
+
+
+def app_page(app):
+    if app["problem"]:
+        ui.notice(app["title"], ["This app's settings.json", "can't be used:", "", app["problem"]])
+        return
+    pick = 0
+    while True:
+        now = appsettings.load(app)
+        pick = ui.choose(app["title"], [(f["title"], shown(f, now[f["key"]])) for f in app["fields"]]
+                         + [("Reset to defaults", "")], pick)
+        if pick is None:
+            return
+        if pick == len(app["fields"]):
+            if ui.choose("Reset " + app["title"] + "?", [("No, keep them", ""), ("Yes, reset them", "")]) == 1:
+                appsettings.reset(app)
+            continue
+        field = app["fields"][pick]
+        value = ask_field(field, now[field["key"]])
+        if value is not None and not appsettings.save(app, field["key"], value):
+            ui.notice("Not saved", ["The badge couldn't save that.", "It may be full."])
+
+
+def apps_page():
+    if not apps:
+        ui.notice("App settings", ["None of your apps have", "added any settings."])
+        return
+    pick = 0
+    while True:
+        pick = ui.choose("App settings", [(a["title"], "Problem" if a["problem"] else "") for a in apps], pick)
+        if pick is None:
+            return
+        app_page(apps[pick])
 
 
 def usb_page():
@@ -203,7 +272,7 @@ def about_page():
     ui.notice("About", lines)
 
 
-PAGES = (wifi_page, timezone_page, region_page, place_page, news_page, usb_page, about_page)
+PAGES = (wifi_page, timezone_page, region_page, place_page, apps_page, usb_page, about_page)
 selected = 0
 
 
@@ -217,8 +286,8 @@ def update():
         ("WiFi", values.get("WIFI_SSID") or "Not set"),
         ("Time zone", gmt(values.get("TIMEZONE", 0))),
         ("Clock changes", region),
-        ("Weather place", place),
-        ("RTÉ News refresh", dict(REFRESH).get(news["minutes"], "")),
+        ("Location", place),
+        ("App settings", str(len(apps)) if apps else "None"),
         ("Use USB settings", "" if store.saved_here() else "In use"),
         ("About", ""),
     ], selected, back=False)

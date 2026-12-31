@@ -1,4 +1,4 @@
-# Places for the weather app: name, latitude, longitude
+# Places to choose from for the badge's location: name, latitude, longitude
 
 PLACES = (
     ("Dublin", 53.35, -6.26), ("Athlone", 53.42, -7.94), ("Belfast", 54.60, -5.93),

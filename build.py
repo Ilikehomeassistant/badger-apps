@@ -28,7 +28,9 @@ KEY = pathlib.Path(os.environ.get("BADGER_STORE_KEY") or pathlib.Path.home() / "
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "store"))
-import signed  # noqa: E402  the same check the badge does
+sys.path.append(str(ROOT / "settings"))
+import appsettings  # noqa: E402  the same checks the badge does
+import signed  # noqa: E402
 
 
 def load_key():
@@ -99,6 +101,11 @@ for info_file in sorted(ROOT.glob("*/app.json")):
         raise SystemExit(f"{folder.name}: needs __init__.py and icon.png")
     if not (folder / "LICENSE.txt").exists():
         raise SystemExit(f"{folder.name}: needs a LICENSE.txt, which is installed with the app")
+    if (folder / appsettings.FILE).exists():
+        try:
+            appsettings.parse((folder / appsettings.FILE).read_bytes())
+        except appsettings.Bad as e:
+            raise SystemExit(f"{folder.name}/{appsettings.FILE}: {e}")
 
     make_zip(folder.name, files)
 
