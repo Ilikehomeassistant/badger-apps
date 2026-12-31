@@ -3,8 +3,8 @@ Copyright 2026 atomicdude (Ilikehomeassistant)
 
 This product includes software from other projects, under their own licences:
 
-- menu, menu_original and the title bar drawing in RTE_News, settings and store,
-  from Pimoroni's badger2350
+- menu, menu_original and the title bar drawing in RTE_News, settings,
+  store and System_Stats, from Pimoroni's badger2350
   Copyright (c) 2026 Pimoroni Ltd (MIT)
 - store/epd.py and settings/epd.py, a port of a change proposed to Pimoroni's
   badger2350 by finebyte, with a waveform from Waveshare (both MIT)

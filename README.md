@@ -12,6 +12,7 @@ Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and
 | Settings | Joins WiFi with an on-screen keyboard. Also sets the time zone, clock changes and location, and has a page for each app that adds its own settings. |
 | RTE News | The latest RTÉ headlines. Unofficial. |
 | Dice | Rolls one to five dice. |
+| System Stats | Battery, memory, storage, chip temperature and versions. |
 
 ## Setting up a badge
 
@@ -81,7 +82,7 @@ Copyright 2026 atomicdude (Ilikehomeassistant). Everything here is under the [Ap
 | `menu_original` | MIT, Copyright (c) 2026 Pimoroni Ltd. An unmodified copy from [badger2350](https://github.com/pimoroni/badger2350). |
 | `menu` | MIT, Copyright (c) 2026 Pimoroni Ltd. Pimoroni's menu, changed by atomicdude: `__init__.py` and `app.py` look in two places for apps, the rest is unmodified. |
 | `store/epd.py`, `settings/epd.py` | MIT. A port of a [proposed firmware change](https://github.com/pimoroni/badger2350/pull/35) by finebyte, using a waveform from Waveshare. |
-| The striped title bar in RTE News, Settings and Store | MIT, Copyright (c) 2026 Pimoroni Ltd. Adapted from the `list` app in badger2350. |
+| The striped title bar in RTE News, Settings, Store and System Stats | MIT, Copyright (c) 2026 Pimoroni Ltd. Adapted from the `list` app in badger2350. |
 
 Each app's `LICENSE.txt` has the licences for that app, and is included in the downloads and when Store installs it. The full texts are also in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), and [NOTICE](NOTICE) has the attributions.
 

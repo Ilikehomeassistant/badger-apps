@@ -45,7 +45,7 @@ Licence:  MIT, text below
 
 MODIFIED: adapted by Ilikehomeassistant, 2026, in these functions:
 
-  draw_header() in RTE_News/__init__.py
+  draw_header() in RTE_News/__init__.py and System_Stats/__init__.py
   header() in settings/ui.py and store/ui.py
 
 
