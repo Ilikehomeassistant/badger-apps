@@ -1,5 +1,5 @@
 Store, from Badger Apps
-Copyright 2026 Ilikehomeassistant
+Copyright 2026 atomicdude (Ilikehomeassistant)
 Source code: https://github.com/Ilikehomeassistant/badger-apps
 
 Licensed under the Apache License 2.0, which is at the end of this file, except for

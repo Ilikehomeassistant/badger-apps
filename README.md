@@ -62,7 +62,7 @@ Never add `secrets.py` or the signing key. `secrets.py` has your WiFi password i
 
 ## Licence
 
-Copyright 2026 Ilikehomeassistant. Everything here is under the [Apache License 2.0](LICENSE), except:
+Copyright 2026 atomicdude (Ilikehomeassistant). Everything here is under the [Apache License 2.0](LICENSE), except:
 
 | What | Licence |
 | --- | --- |
