@@ -129,7 +129,7 @@ def fetch_stories():
 
 
 def refresh():
-    draw_message("Getting the latest headlines...")
+    draw_message("Getting the latest headlines...", "", "Unofficial app by atomicdude")
     try:
         if not connect_wifi():
             raise OSError("WiFi connection timed out")

@@ -269,6 +269,7 @@ def about_page():
     except (AttributeError, OSError):
         pass
     lines.append("Settings from: " + ("this app" if store.saved_here() else "secrets.py"))
+    lines.append("Settings app by atomicdude")
     ui.notice("About", lines)
 
 

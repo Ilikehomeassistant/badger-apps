@@ -36,7 +36,7 @@ a { color: inherit; }
   <section class="window">
     <h1><span>Badger Apps</span></h1>
     <div class="body">
-      <p>Free apps for the Pimoroni Badger 2350. Set your badge up once with a cable, then install apps over WiFi.</p>
+      <p>Free apps for the Pimoroni Badger 2350, made by <a href="https://github.com/Ilikehomeassistant">atomicdude</a>. Set your badge up once with a cable, then install apps over WiFi.</p>
       <ol>
         <li>Download the <a href="downloads/starter.zip">starter pack</a> and unzip it. It has two folders in it, <b>store</b> and <b>menu</b>.</li>
         <li>Tap RESET twice on the badge. It shows up as a drive called BADGER.</li>
@@ -53,7 +53,7 @@ a { color: inherit; }
     <h2><span>Good to know</span></h2>
     <div class="body">
       <p>The badge needs its WiFi set up first, in <b>secrets.py</b> or with the Settings app.</p>
-      <p>The starter pack changes the badge's main menu so it shows the apps you install. To undo that, copy the <a href="downloads/menu_original.zip">original menu</a> back into <b>apps</b>.</p>
+      <p>The starter pack replaces the badge's main menu with a copy of Pimoroni's, changed by atomicdude so it shows the apps you install. To undo that, copy the <a href="downloads/menu_original.zip">original menu</a> back into <b>apps</b>.</p>
       <p>Already have Store? Get the starter pack again to update it. Store can't update itself.</p>
       <p>These are hobby apps, not made by Pimoroni. <a href="https://github.com/Ilikehomeassistant/badger-apps">Read the code on GitHub</a>.</p>
     </div>
@@ -65,7 +65,7 @@ const make = (tag, props, ...kids) => { const e = Object.assign(document.createE
 fetch("index.json").then(r => { if (!r.ok) throw r.status; return r.json(); }).then(({ apps }) => {
   box.replaceChildren(...apps.map(a => make("article", { className: "app" },
     make("img", { src: a.id + "/icon.png", alt: "" }),
-    make("div", {}, make("h3", {}, a.name + " ", make("small", {}, a.version)), make("p", {}, a.description)),
+    make("div", {}, make("h3", {}, a.name + " ", make("small", {}, a.version + (a.author ? " by " + a.author : ""))), make("p", {}, a.description)),
     make("a", { className: "get", href: "downloads/" + a.id + ".zip", ariaLabel: "Download " + a.name }, "Download"))));
 }).catch(() => { box.replaceChildren(make("p", { className: "body" }, "The app list didn't load. Try refreshing the page.")); });
 </script>

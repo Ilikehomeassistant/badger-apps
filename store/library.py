@@ -35,6 +35,12 @@ def valid_entry(entry):
         return False
 
 
+def author(info):
+    # Who made an app, or "" if it doesn't say. Anyone can put anything here.
+    name = info.get("author")
+    return name.strip()[:40] if isinstance(name, str) else ""
+
+
 def _listdir(path):
     try:
         return os.listdir(path)
@@ -73,7 +79,7 @@ def tidy():
 
 
 def _info(folder, name):
-    info = {"name": name, "version": "", "description": ""}
+    info = {"name": name, "version": "", "description": "", "author": ""}
     try:
         with open(folder + "/app.json") as f:
             found = json.loads(f.read())
@@ -86,7 +92,7 @@ def _info(folder, name):
 
 
 def installed():
-    # {id: {"name", "version", "description"}}
+    # {id: {"name", "version", "description", "author"}}
     return {app: _info(ROOT + "/" + app, app) for app in _listdir(ROOT)
             if app[0] != "." and file_exists("{}/{}/__init__.py".format(ROOT, app))}
 

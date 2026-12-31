@@ -1,6 +1,6 @@
 # Badger Apps
 
-Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and a Store app that installs them over WiFi.
+Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and a Store app that installs them over WiFi. Made by [atomicdude](https://github.com/Ilikehomeassistant).
 
 **Get them:** https://ilikehomeassistant.github.io/badger-apps/
 
@@ -21,7 +21,7 @@ Apps for the [Pimoroni Badger 2350](https://github.com/pimoroni/badger2350), and
 4. Set up WiFi: either put `WIFI_SSID` and `WIFI_PASSWORD` in `secrets.py` on the drive, or copy on the `settings` folder from [settings.zip](https://ilikehomeassistant.github.io/badger-apps/downloads/settings.zip) and use the Settings app.
 5. Eject the drive and open Store from the menu.
 
-The standard menu only shows apps on the USB drive. This one also shows the apps Store installs, which are kept in the badge's own storage. `menu_original` is the standard menu, if you want to go back.
+The standard menu only shows apps on the USB drive. This one is Pimoroni's menu, changed by atomicdude to also show the apps Store installs, which are kept in the badge's own storage. `menu_original` is the standard menu, if you want to go back.
 
 ## If something goes wrong
 
@@ -43,7 +43,11 @@ This shows that an app came from this store unchanged. It doesn't limit what an 
 
 ## Adding an app
 
-1. Make a folder with `__init__.py`, `icon.png` (24 x 24), `app.json` (name, version, description) and `LICENSE.txt`.
+1. Make a folder with `__init__.py`, `icon.png` (24 x 24), `app.json` and `LICENSE.txt`. `app.json` looks like this. `author` is you, up to 40 characters, and Store shows it on your app's page. You can leave it out.
+
+   ```json
+   {"name": "Tea Timer", "version": "1.0", "author": "your name", "description": "Tells you when the tea is ready."}
+   ```
 2. Don't write `/system/apps/...` in the code. Apps from Store run from `/apps`, and the badge already sets the working folder and import path.
 3. If it has options, add a `settings.json` and they'll show up in the Settings app. See [SETTINGS.md](SETTINGS.md).
 4. Run `pip install cryptography` once, then `python build.py`, then commit and push.
@@ -63,7 +67,7 @@ Copyright 2026 Ilikehomeassistant. Everything here is under the [Apache License 
 | What | Licence |
 | --- | --- |
 | `menu_original` | MIT, Copyright (c) 2026 Pimoroni Ltd. An unmodified copy from [badger2350](https://github.com/pimoroni/badger2350). |
-| `menu` | MIT, Copyright (c) 2026 Pimoroni Ltd. `__init__.py` and `app.py` have been changed to look in two places for apps, the rest is unmodified. |
+| `menu` | MIT, Copyright (c) 2026 Pimoroni Ltd. Pimoroni's menu, changed by atomicdude: `__init__.py` and `app.py` look in two places for apps, the rest is unmodified. |
 | `store/epd.py`, `settings/epd.py` | MIT. A port of a [proposed firmware change](https://github.com/pimoroni/badger2350/pull/35) by finebyte, using a waveform from Waveshare. |
 | The striped title bar in RTE News, Settings and Store | MIT, Copyright (c) 2026 Pimoroni Ltd. Adapted from the `list` app in badger2350. |
 

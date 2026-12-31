@@ -34,7 +34,7 @@ def draw():
     screen.pen = color.white
     screen.clear()
     screen.pen = color.black
-    center("Dice", 4)
+    center("Dice by atomicdude", 4)
     gap = 5
     x = (screen.width - len(dice) * SIZE - (len(dice) - 1) * gap) // 2
     for number in dice:

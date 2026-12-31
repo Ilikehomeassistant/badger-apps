@@ -107,11 +107,16 @@ for info_file in sorted(ROOT.glob("*/app.json")):
         except appsettings.Bad as e:
             raise SystemExit(f"{folder.name}/{appsettings.FILE}: {e}")
 
+    author = info.get("author")  # optional
+    if author is not None and (not isinstance(author, str) or not 0 < len(author.strip()) <= 40):
+        raise SystemExit(f"{folder.name}: author should be 1 to 40 characters, or left out")
+
     make_zip(folder.name, files)
 
     apps.append({
         "id": folder.name,
         **{k: info[k] for k in ("name", "version", "description")},
+        **({"author": author.strip()} if author else {}),
         "usb_only": info.get("usb_only", False),
         "files": [{"path": f.relative_to(folder).as_posix(), "size": f.stat().st_size,
                    "sha256": hashlib.sha256(f.read_bytes()).hexdigest()} for f in files],

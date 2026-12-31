@@ -44,6 +44,7 @@ def details(name):
         "name": info["name"],
         "version": info["version"],
         "description": info["description"],
+        "author": library.author(info),
         "entry": entry,
         "here": here is not None,
         "usb": here is None and usb is not None,
@@ -184,9 +185,11 @@ def draw_page(app):
     else:
         where = "{} KB".format((sum(f["size"] for f in app["entry"]["files"]) + 1023) // 1024)
     ui.text("Version {}, {}".format(app["version"], where) if app["version"] else where, 66, 40)
+    if app["author"]:
+        ui.text(ui.fit(ui.printable("by " + app["author"]), 190), 66, 53)
     if app["update"]:
         ready = "Version {} is ready".format(app["entry"]["version"])
-        ui.text(ready + ("    DOWN: Delete" if app["here"] else ""), 66, 54)
+        ui.text(ready + ("    DOWN: Delete" if app["here"] else ""), 66, 66)
     screen.font = NAME_FONT
 
     y = 80
@@ -287,7 +290,7 @@ def install(name):
 
 
 def check():
-    ui.message("Store", ["", "Checking for new apps..."])
+    ui.message("Store", ["", "Checking for new apps...", "", "Store by atomicdude"])
     try:
         net.connect()
         update_list()
