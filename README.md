@@ -18,8 +18,17 @@ To update an app, change its version in `app.json` and do step 3 again.
 
 Never add `secrets.py`. It has your WiFi password in it.
 
-## Credits
+## Licence
 
-`menu` and `menu_original` are from Pimoroni's [badger2350](https://github.com/pimoroni/badger2350) (MIT, licence included). `menu` has been changed to look in two places for apps.
+Copyright 2026 Ilikehomeassistant. Everything here is under the [Apache License 2.0](LICENSE), except:
 
-`epd.py` ports a [proposed firmware change](https://github.com/pimoroni/badger2350/pull/35) by finebyte, using a waveform from Waveshare (licence in the file). RTE News is unofficial and isn't connected with RTÉ.
+| What | Licence |
+| --- | --- |
+| `menu_original` | MIT, Copyright (c) 2026 Pimoroni Ltd. An unmodified copy from [badger2350](https://github.com/pimoroni/badger2350). |
+| `menu` | MIT, Copyright (c) 2026 Pimoroni Ltd. `__init__.py` and `app.py` have been changed to look in two places for apps, the rest is unmodified. |
+| `store/epd.py`, `settings/epd.py` | MIT. A port of a [proposed firmware change](https://github.com/pimoroni/badger2350/pull/35) by finebyte, using a waveform from Waveshare. |
+| The striped title bar in RTE News, Settings and Store | MIT, Copyright (c) 2026 Pimoroni Ltd. Adapted from the `list` app in badger2350. |
+
+The zips in `downloads` hold the same files, under the same licences. The full texts are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), and [NOTICE](NOTICE) has the attributions.
+
+RTE News is unofficial and isn't connected with RTÉ. RTÉ's name, trademarks and headlines belong to RTÉ and aren't covered by these licences. The fonts are part of the badge's firmware and aren't included here.

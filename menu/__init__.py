@@ -1,3 +1,7 @@
+# Modified by Ilikehomeassistant, 2026: also lists apps installed by Store in /apps.
+# Original: https://github.com/pimoroni/badger2350, Copyright (c) 2026 Pimoroni Ltd,
+# MIT License (see LICENSE in this folder).
+
 import os
 import sys
 

@@ -1,3 +1,7 @@
+# Modified by Ilikehomeassistant, 2026: looks for apps in more than one folder, and skips bad icons.
+# Original: https://github.com/pimoroni/badger2350, Copyright (c) 2026 Pimoroni Ltd,
+# MIT License (see LICENSE in this folder).
+
 import os
 import math
 
